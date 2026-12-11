@@ -1,5 +1,5 @@
 
-name: Deploy SAMS to GitHub Pages
+name: Deploy Smart Attendance to GitHub Pages
 
 on:
   push:
@@ -20,6 +20,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: Frontend
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,6 +33,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: Frontend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -42,7 +47,7 @@ jobs:
       - name: Upload build files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/frontend/browser
+          path: Frontend/dist/frontend/browser
 
   deploy:
     environment:
