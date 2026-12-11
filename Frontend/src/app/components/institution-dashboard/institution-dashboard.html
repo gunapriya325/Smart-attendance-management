@@ -1,0 +1,294 @@
+<!-- Navbar -->
+<app-navbar title="Principal / Institution Dashboard" (toggleSidebar)="toggleSidebar()"></app-navbar>
+
+<!-- Sidebar backdrop -->
+<div class="sidebar-backdrop" [class.active]="sidebarOpen()" (click)="toggleSidebar()"></div>
+
+<div class="dashboard-container">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar glass-card" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <!-- Animated Institution Illustration SVG -->
+      <svg class="illustration animated-institution" viewBox="0 0 120 120" width="80" height="80">
+        <path d="M10 100 L110 100 L110 105 L10 105 Z" fill="#1e40af" />
+        <!-- Pillars -->
+        <rect x="25" y="45" width="8" height="55" fill="#3b82f6" />
+        <rect x="45" y="45" width="8" height="55" fill="#3b82f6" />
+        <rect x="67" y="45" width="8" height="55" fill="#3b82f6" />
+        <rect x="87" y="45" width="8" height="55" fill="#3b82f6" />
+        <!-- Roof/Dome -->
+        <path d="M15 45 L105 45 L60 20 Z" fill="#1e40af" />
+        <!-- Stars/Sparkles -->
+        <polygon points="60,10 62,14 66,15 62,16 60,20 58,16 54,15 58,14" fill="#f59e0b" />
+      </svg>
+      <h3 class="sidebar-user-name">AVC Principal Desk</h3>
+      <p class="sidebar-user-role">Management Portal</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button class="menu-item" [class.active]="activeView() === 'overview'" (click)="fetchOverview()">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+        <span>College Overview</span>
+      </button>
+
+      <div class="menu-heading">Departments</div>
+      <div class="dept-list-scroll">
+        <button *ngFor="let dept of departments" 
+                class="menu-item dept-item" 
+                [class.active]="activeView() === 'department' && selectedDept() === dept" 
+                (click)="selectDepartment(dept)">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <span>{{ dept }}</span>
+        </button>
+      </div>
+
+      <button class="menu-item logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Logout</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- View 1: College-wide Overview -->
+    <div *ngIf="activeView() === 'overview'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>College Overview</h2>
+        <p>Overall attendance statistics across departments.</p>
+      </div>
+
+      <div class="overview-grid">
+        <!-- Average college circular ring -->
+        <div class="glass-card college-avg-card">
+          <div class="gauge-content">
+            <svg viewBox="0 0 120 120" class="circular-progress">
+              <circle cx="60" cy="60" r="50" class="progress-bg"></circle>
+              <circle cx="60" cy="60" r="50" class="progress-bar"
+                      [style.strokeDashoffset]="314 - (314 * collegeAverage() / 100)"></circle>
+              <text x="60" y="66" class="progress-text">{{ collegeAverage() }}%</text>
+            </svg>
+            <div class="gauge-label">
+              <h4>College Average</h4>
+              <p>AVC College-wide Attendance Rate</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Department Table -->
+        <div class="glass-card dept-table-card">
+          <h4 class="card-sec-title">Department Metrics Summary</h4>
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Department</th>
+                  <th>Student Enrollment</th>
+                  <th>Average Attendance</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let stat of departmentsStats()">
+                  <td><strong>{{ stat.department }} Engineering</strong></td>
+                  <td>{{ stat.studentCount }} Students</td>
+                  <td>
+                    <div class="table-progress-row">
+                      <span>{{ stat.averageAttendance }}%</span>
+                      <div class="p-bar"><div class="p-fill" [style.width.%]="stat.averageAttendance"></div></div>
+                    </div>
+                  </td>
+                  <td>
+                    <button class="btn btn-secondary btn-sm" (click)="selectDepartment(stat.department)">Monitor</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 2: Specific Department Panel -->
+    <div *ngIf="activeView() === 'department'" class="animate-fade">
+      <div class="welcome-header dept-title-row">
+        <div>
+          <h2>{{ selectedDept() }} Department</h2>
+          <p>Class breakdowns and analytical reports.</p>
+        </div>
+
+        <!-- Download Action buttons at Top Right -->
+        <div class="download-group" *ngIf="selectedClass()">
+          <button class="btn btn-secondary btn-sm" (click)="triggerDownload('excel')">📥 Excel</button>
+          <button class="btn btn-secondary btn-sm" (click)="triggerDownload('pdf')">📥 PDF</button>
+          <button class="btn btn-secondary btn-sm" (click)="triggerDownload('csv')">📥 CSV</button>
+        </div>
+      </div>
+
+      <!-- Class tabs selector -->
+      <div class="class-tabs-container">
+        <button *ngFor="let cls of classesList()" 
+                class="class-tab-btn" 
+                [class.active]="selectedClass() === cls" 
+                (click)="loadClassStats(cls)">
+          {{ cls }}
+        </button>
+        <div *ngIf="classesList().length === 0" class="no-classes-banner">
+          No classes registered inside {{ selectedDept() }} department yet.
+        </div>
+      </div>
+
+      <!-- Class Granular breakdown detail panel -->
+      <div *ngIf="classStats()" class="animate-fade">
+        <div class="summary-cards-grid">
+          <!-- Class average -->
+          <div class="glass-card stat-bubble">
+            <div class="bubble-icon">📈</div>
+            <div class="bubble-data">
+              <h3>{{ classStats().overallClassPercentage }}%</h3>
+              <p>Class Average</p>
+            </div>
+          </div>
+          <!-- Enrollment -->
+          <div class="glass-card stat-bubble">
+            <div class="bubble-icon">👥</div>
+            <div class="bubble-data">
+              <h3>{{ classStats().totalStudents }}</h3>
+              <p>Total Enrolled</p>
+            </div>
+          </div>
+          <!-- Present counts -->
+          <div class="glass-card stat-bubble">
+            <div class="bubble-icon">✅</div>
+            <div class="bubble-data">
+              <h3>{{ classStats().dailySummary?.presentCount }}</h3>
+              <p>Present Today</p>
+            </div>
+          </div>
+          <!-- Absentees breakdown -->
+          <div class="glass-card stat-bubble">
+            <div class="bubble-icon">❌</div>
+            <div class="bubble-data">
+              <h3>{{ classStats().dailySummary?.absentCount }}</h3>
+              <p>Absent ({{ classStats().dailySummary?.informedLeaveCount }} Inf / {{ classStats().dailySummary?.notInformedLeaveCount }} Uninf)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="institution-splits">
+          <!-- Students overall percentages list -->
+          <div class="glass-card split-table-card">
+            <h4 class="card-sec-title">Student Overall Percentage List</h4>
+            <div class="table-responsive select-list-scroll">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Register No</th>
+                    <th>Name</th>
+                    <th>Attendance %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let stud of classStats().students">
+                    <td>{{ stud.registerNumber }}</td>
+                    <td><strong>{{ stud.name }}</strong></td>
+                    <td>
+                      <span class="badge" [class.badge-success]="stud.overallAttendance >= 75" [class.badge-danger]="stud.overallAttendance < 75">
+                        {{ stud.overallAttendance }}%
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Period-wise absentees (Periods 1 to 8) -->
+          <div class="glass-card split-table-card">
+            <div class="absentees-card-header">
+              <h4 class="card-sec-title">Period-Wise Absentees List (P1 – P8)</h4>
+              <span class="text-muted-sm">Class: {{ selectedClass() }}</span>
+            </div>
+            
+            <div class="period-absentees-full-list select-list-scroll">
+              <div *ngFor="let p of [1,2,3,4,5,6,7,8]" class="period-absent-card">
+                <div class="absent-p-header">
+                  <span class="p-title">Period {{ p }}</span>
+                  <span class="absent-count-badge" [class.badge-has-absent]="(classStats().periodAbsentees[p]?.length || 0) > 0">
+                    {{ classStats().periodAbsentees[p]?.length || 0 }} Absentees
+                  </span>
+                </div>
+                
+                <!-- If students are absent in this period -->
+                <div *ngIf="(classStats().periodAbsentees[p]?.length || 0) > 0" class="absent-student-table-wrap">
+                  <table class="custom-table absent-mini-table">
+                    <thead>
+                      <tr>
+                        <th>Reg No</th>
+                        <th>Student Name</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let stud of classStats().periodAbsentees[p]">
+                        <td>{{ stud.registerNumber }}</td>
+                        <td><strong>{{ stud.name }}</strong></td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                            'badge-danger': stud.status === 'Absent' || stud.status === 'LeaveNotInformed',
+                            'badge-warning': stud.status === 'LeaveInformed',
+                            'badge-info': stud.status === 'OD'
+                          }">
+                            {{ stud.status === 'LeaveInformed' ? 'Leave Informed' : (stud.status === 'OD' ? 'OD' : 'Absent') }}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- If all students present -->
+                <div *ngIf="!classStats().periodAbsentees[p] || classStats().periodAbsentees[p]?.length === 0" class="no-abs-row">
+                  <span class="present-check">✓</span> All students present for Period {{ p }}.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- Full Absentees Modal -->
+<div class="modal-overlay" *ngIf="showAbsenteesModal()" (click)="closeAbsenteesModal()">
+  <div class="modal-box glass-card animate-scale" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ absenteesModalTitle }}</h3>
+      <button class="modal-close-btn" (click)="closeAbsenteesModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div *ngFor="let key of [1,2,3,4,5,6,7,8]" class="period-absent-row">
+        <div class="absent-p-header">
+          Period {{ key }}
+          <span class="absent-count-badge">{{ classStats().periodAbsentees[key]?.length || 0 }} absent</span>
+        </div>
+        <ul class="absent-p-list">
+          <li *ngFor="let item of classStats().periodAbsentees[key]">
+            <span class="abs-name">{{ item.name }}</span>
+            <span class="abs-reg">{{ item.registerNumber }}</span>
+            <span class="badge"
+              [class.badge-success]="item.status === 'LeaveInformed'"
+              [class.badge-danger]="item.status === 'Absent' || item.status === 'LeaveNotInformed'">
+              {{ item.status === 'LeaveInformed' ? 'Informed' : 'Not Informed' }}
+            </span>
+          </li>
+          <li *ngIf="classStats().periodAbsentees[key]?.length === 0" class="no-abs-text">No absentees for this period.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,99 @@
+<div class="details-wrapper">
+  <div class="glow-orb orb-top"></div>
+  <div class="glow-orb orb-bottom"></div>
+
+  <div class="details-card glass-card animate-fade">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="step-badge">Step 2 of 2</div>
+      <h1 class="card-title">Academic Details</h1>
+      <p class="card-subtitle">Please fill in your academic information to complete your registration</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Year + Section -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="year">Year of Study *</label>
+          <select id="year" name="year" class="form-select" [(ngModel)]="year" (ngModelChange)="onYearChange()">
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="section">Section *</label>
+          <select id="section" name="section" class="form-select" [(ngModel)]="section">
+            <option *ngFor="let s of sections" [value]="s">Section {{ s }}</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Semester -->
+      <div class="form-group">
+        <label class="form-label" for="semester">Current Semester *</label>
+        <select id="semester" name="semester" class="form-select" [(ngModel)]="semester">
+          <option *ngFor="let sem of semesterOptions" [value]="sem">Semester {{ sem }}</option>
+        </select>
+      </div>
+
+      <!-- Subjects -->
+      <div class="subjects-section">
+        <div class="subjects-header">
+          <h3 class="section-label">Semester Subjects</h3>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="addSubject()">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Subject
+          </button>
+        </div>
+
+        <div class="subjects-list">
+          <div *ngFor="let sub of subjects; let i = index" class="subject-row animate-fade">
+            <div class="subject-num">{{ i + 1 }}</div>
+
+            <div class="subject-fields">
+              <div class="form-group">
+                <input type="text" [id]="'sub_name_'+i" [name]="'sub_name_'+i" class="form-input"
+                  [(ngModel)]="sub.name"
+                  (blur)="validateSubject(i)"
+                  (ngModelChange)="errors['sub_name_'+i] = ''"
+                  placeholder="Subject Name (e.g. Computer Networks)"/>
+                <p class="field-error" *ngIf="errors['sub_name_'+i]">{{ errors['sub_name_'+i] }}</p>
+              </div>
+
+              <div class="form-group">
+                <input type="text" [id]="'sub_code_'+i" [name]="'sub_code_'+i" class="form-input"
+                  [(ngModel)]="sub.code"
+                  (blur)="validateSubject(i)"
+                  (ngModelChange)="errors['sub_code_'+i] = ''"
+                  placeholder="Subject Code (e.g. CS6551)"/>
+                <p class="field-error" *ngIf="errors['sub_code_'+i]">{{ errors['sub_code_'+i] }}</p>
+              </div>
+            </div>
+
+            <button type="button" class="remove-btn" (click)="removeSubject(i)" *ngIf="subjects.length > 1" title="Remove subject">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading()">
+        <span *ngIf="!isLoading()">Save & Go to Dashboard →</span>
+        <span *ngIf="isLoading()" class="spinner"></span>
+      </button>
+    </form>
+
+    <div class="card-footer">
+      <button class="link-btn" (click)="logout()">← Back to Login</button>
+    </div>
+  </div>
+</div>

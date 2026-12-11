@@ -1,0 +1,373 @@
+<!-- Navbar -->
+<app-navbar title="Admin Dashboard" (toggleSidebar)="toggleSidebar()"></app-navbar>
+
+<!-- Sidebar backdrop -->
+<div class="sidebar-backdrop" [class.active]="sidebarOpen()" (click)="toggleSidebar()"></div>
+
+<div class="dashboard-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar glass-card" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <div class="admin-icon">🛡️</div>
+      <h3 class="sidebar-user-name">{{ adminName }}</h3>
+      <p class="sidebar-user-role">Admin · {{ department }}</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button class="menu-item" [class.active]="activeTab() === 'dashboard'"    (click)="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'od'"           (click)="switchTab('od')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        <span>OD Requests</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'override'"     (click)="switchTab('override')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span>Override Attendance</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'subjects'"     (click)="switchTab('subjects')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Subjects</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'faculty-assign'" (click)="switchTab('faculty-assign')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Faculty Assign</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'audit'"        (click)="switchTab('audit')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>Audit Log</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'downloads'"    (click)="switchTab('downloads')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download Reports</span>
+      </button>
+      <button class="menu-item logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Logout</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- TAB: Dashboard -->
+    <div *ngIf="activeTab() === 'dashboard'" class="animate-fade">
+      <div class="welcome-header"><h2>Admin Dashboard</h2><p>Department: {{ department }}</p></div>
+      <div class="stats-row">
+        <div class="glass-card stat-mini"><div class="stat-num">{{ dashboardStats()?.totalStudents || 0 }}</div><div class="stat-lbl">Total Students</div></div>
+        <div class="glass-card stat-mini"><div class="stat-num">{{ dashboardStats()?.totalFaculty || 0 }}</div><div class="stat-lbl">Faculty</div></div>
+        <div class="glass-card stat-mini"><div class="stat-num">{{ dashboardStats()?.pendingODs || 0 }}</div><div class="stat-lbl">Pending ODs</div></div>
+      </div>
+      <div class="glass-card">
+        <h4 class="card-sec-title">Recent Audit Activity</h4>
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead><tr><th>Time</th><th>Student</th><th>Class</th><th>Period</th><th>Old</th><th>New</th><th>By</th><th>Reason</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let log of dashboardStats()?.recentLogs">
+                <td>{{ log.timestamp | date:'dd MMM HH:mm' }}</td>
+                <td>{{ log.student?.name }}</td>
+                <td>{{ log.className }}</td>
+                <td>P{{ log.period }}</td>
+                <td><span class="badge badge-danger">{{ log.oldStatus }}</span></td>
+                <td><span class="badge badge-success">{{ log.newStatus }}</span></td>
+                <td>{{ log.modifiedBy?.name }}</td>
+                <td>{{ log.reason }}</td>
+              </tr>
+              <tr *ngIf="!dashboardStats()?.recentLogs?.length"><td colspan="8" class="empty-row">No recent activity.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: OD Requests -->
+    <div *ngIf="activeTab() === 'od'" class="animate-fade">
+      <div class="welcome-header"><h2>OD Requests</h2><p>Review and approve or reject On-Duty requests from students.</p></div>
+      <div class="glass-card">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead><tr><th>Student</th><th>Reg No</th><th>Date</th><th>Reason</th><th>Document</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let od of odRequests()">
+                <td>{{ od.student?.name }}</td>
+                <td>{{ od.student?.registerNumberOrStaffId }}</td>
+                <td>{{ od.date }}</td>
+                <td>{{ od.reason }}</td>
+                <td>
+                  <a *ngIf="od.documentUrl" [href]="'http://localhost:5000' + od.documentUrl" target="_blank" class="doc-link">View</a>
+                  <span *ngIf="!od.documentUrl">—</span>
+                </td>
+                <td><span class="badge" [ngClass]="{'badge-success': od.status==='Approved','badge-danger': od.status==='Rejected','badge-warning': od.status==='Pending'}">{{ od.status }}</span></td>
+                <td>
+                  <div class="flex-row" *ngIf="od.status === 'Pending'">
+                    <button class="btn btn-xs btn-success" (click)="actionOD(od._id, 'Approved')">✓ Approve</button>
+                    <button class="btn btn-xs btn-danger"  (click)="actionOD(od._id, 'Rejected')">✗ Reject</button>
+                  </div>
+                  <span *ngIf="od.status !== 'Pending'" class="text-muted-sm">Done</span>
+                </td>
+              </tr>
+              <tr *ngIf="odRequests().length === 0"><td colspan="7" class="empty-row">No OD requests found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Override Attendance -->
+    <div *ngIf="activeTab() === 'override'" class="animate-fade">
+      <div class="welcome-header"><h2>Override Attendance</h2><p>Correct attendance records by entering the student's Register Number.</p></div>
+      <div class="glass-card override-form-card">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Student Register Number *</label>
+            <input type="text" class="form-input" [(ngModel)]="override.registerNumber" placeholder="e.g. 810020104001"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date *</label>
+            <input type="date" class="form-input" [(ngModel)]="override.date"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Class *</label>
+            <select class="form-select" [(ngModel)]="override.className">
+              <option *ngFor="let c of classesList" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Period *</label>
+            <select class="form-select" [(ngModel)]="override.period">
+              <option *ngFor="let p of [1,2,3,4,5,6,7,8]" [value]="p">Period {{ p }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Status *</label>
+            <select class="form-select" [(ngModel)]="override.newStatus">
+              <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Reason for Override *</label>
+            <textarea class="form-input text-area" [(ngModel)]="override.reason" rows="2" placeholder="Reason must be documented for audit compliance..."></textarea>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-submit" (click)="submitOverride()" [disabled]="isOverriding()">
+          <span *ngIf="!isOverriding()">Apply Override</span>
+          <span *ngIf="isOverriding()" class="spinner"></span>
+        </button>
+
+        <div *ngIf="overrideResult()" class="success-banner">
+          ✓ Attendance for <strong>{{ overrideResult()?.studentName }}</strong> updated to <strong>{{ override.newStatus }}</strong> and logged to Audit.
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Subjects -->
+    <div *ngIf="activeTab() === 'subjects'" class="animate-fade">
+      <div class="welcome-header"><h2>Subjects Management</h2><p>Configure subjects for each class in {{ department }} department.</p></div>
+
+      <div class="glass-card subjects-form-card">
+        <div class="controls-row">
+          <div class="form-group">
+            <label class="form-label">Select Class</label>
+            <select class="form-select" [(ngModel)]="subjectClassName" (ngModelChange)="onSubjectClassChange()">
+              <option *ngFor="let c of classesList" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Semester</label>
+            <select class="form-select" [(ngModel)]="subjectSemester">
+              <option *ngFor="let s of [1,2,3,4,5,6,7,8]" [value]="s">Semester {{ s }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="subjects-list-editor">
+          <div class="subjects-header">
+            <h4 class="section-label">Subjects for {{ subjectClassName }}</h4>
+            <button class="btn btn-secondary btn-sm" (click)="addSubject()">+ Add Subject</button>
+          </div>
+          <div *ngFor="let sub of subjects; let i = index" class="subject-row-edit">
+            <span class="sub-num">{{ i + 1 }}</span>
+            <input type="text" class="form-input" [(ngModel)]="sub.name" [name]="'sn'+i" placeholder="Subject Name (e.g. Computer Networks)"/>
+            <input type="text" class="form-input sub-code-input" [(ngModel)]="sub.code" [name]="'sc'+i" placeholder="Code (e.g. CS6551)"/>
+            <button class="remove-btn" (click)="removeSubject(i)" *ngIf="subjects.length > 1">✕</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" (click)="saveSubjects()" [disabled]="isSavingSubjects()">
+          <span *ngIf="!isSavingSubjects()">💾 Save Subjects for {{ subjectClassName }}</span>
+          <span *ngIf="isSavingSubjects()" class="spinner"></span>
+        </button>
+
+        <!-- Saved subjects overview -->
+        <div *ngIf="savedSubjectDocs().length > 0" class="saved-subjects-preview">
+          <h5 class="section-label" style="margin-top:1.5rem">Saved Subject Configurations</h5>
+          <div *ngFor="let doc of savedSubjectDocs()" class="saved-doc-row">
+            <strong>{{ doc.className }}</strong> — Sem {{ doc.semester }}:
+            <span *ngFor="let s of doc.subjects; let last = last">{{ s.name }} ({{ s.code }}){{ !last ? ', ' : '' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Faculty Assign -->
+    <div *ngIf="activeTab() === 'faculty-assign'" class="animate-fade">
+      <div class="welcome-header"><h2>Faculty Assignment</h2><p>Assign classes and subjects to faculty in {{ department }} department.</p></div>
+
+      <div class="glass-card">
+        <div class="controls-row">
+          <div class="form-group">
+            <label class="form-label">Select Faculty</label>
+            <select class="form-select" [(ngModel)]="selectedFacultyId">
+              <option *ngFor="let f of facultyList()" [value]="f._id">{{ f.name }} ({{ f.staffId }})</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign Class</label>
+            <select class="form-select" [(ngModel)]="assignClassName">
+              <option *ngFor="let c of classesList" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="subjects-list-editor">
+          <div class="subjects-header">
+            <h4 class="section-label">Subjects for this Class</h4>
+            <button class="btn btn-secondary btn-sm" (click)="addAssignSubject()">+ Add</button>
+          </div>
+          <div *ngFor="let sub of assignSubjects; let i = index" class="subject-row-edit">
+            <span class="sub-num">{{ i + 1 }}</span>
+            <input type="text" class="form-input" [(ngModel)]="sub.name" [name]="'an'+i" placeholder="Subject Name"/>
+            <input type="text" class="form-input sub-code-input" [(ngModel)]="sub.code" [name]="'ac'+i" placeholder="Code"/>
+            <button class="remove-btn" (click)="removeAssignSubject(i)" *ngIf="assignSubjects.length > 1">✕</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" (click)="assignFaculty()" [disabled]="isAssigning()">
+          <span *ngIf="!isAssigning()">Assign Faculty</span>
+          <span *ngIf="isAssigning()" class="spinner"></span>
+        </button>
+      </div>
+
+      <!-- Current Assignments -->
+      <div *ngIf="facultyList().length > 0" class="glass-card" style="margin-top: 1.5rem">
+        <h4 class="card-sec-title">Current Faculty Assignments</h4>
+        <div *ngFor="let f of facultyList()" class="faculty-assign-row">
+          <div class="fa-faculty-name">
+            <strong>{{ f.name }}</strong> <span class="text-muted-sm">{{ f.staffId }}</span>
+          </div>
+          <div class="fa-classes">
+            <div *ngFor="let cls of f.assignedClasses" class="fa-class-row">
+              <span class="class-badge-sm">{{ cls.className }}</span>
+              <span class="fa-subjects">{{ getSubjectNames(cls.subjects) }}</span>
+              <button class="btn btn-xs btn-danger" (click)="removeFacultyAssign(f._id, cls.className)">Remove</button>
+            </div>
+            <div *ngIf="f.assignedClasses.length === 0" class="text-muted-sm">No classes assigned yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Audit Log -->
+    <div *ngIf="activeTab() === 'audit'" class="animate-fade">
+      <div class="welcome-header"><h2>Audit Log</h2><p>All attendance override records for compliance.</p></div>
+      <div class="glass-card">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead><tr><th>Timestamp</th><th>Student</th><th>Reg No</th><th>Class</th><th>Period</th><th>Old Status</th><th>New Status</th><th>Changed By</th><th>Reason</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let log of auditLogs()">
+                <td>{{ log.timestamp | date:'dd MMM yyyy HH:mm' }}</td>
+                <td>{{ log.student?.name }}</td>
+                <td>{{ log.student?.registerNumberOrStaffId }}</td>
+                <td>{{ log.className }}</td>
+                <td>P{{ log.period }}</td>
+                <td><span class="badge badge-danger">{{ log.oldStatus }}</span></td>
+                <td><span class="badge badge-success">{{ log.newStatus }}</span></td>
+                <td>{{ log.modifiedBy?.name }} ({{ log.modifiedBy?.role }})</td>
+                <td>{{ log.reason }}</td>
+              </tr>
+              <tr *ngIf="auditLogs().length === 0"><td colspan="9" class="empty-row">No audit entries yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Downloads -->
+    <div *ngIf="activeTab() === 'downloads'" class="animate-fade">
+      <div class="welcome-header"><h2>Download Reports</h2><p>Export attendance reports for a class.</p></div>
+
+      <div class="glass-card download-options-card">
+        <h4 class="section-label">Step 1 — Select Report Type</h4>
+        <div class="report-type-chooser">
+          <label class="radio-option" [class.selected]="downloadFilter === 'all'">
+            <input type="radio" name="filter" value="all" [(ngModel)]="downloadFilter"/>
+            <div class="radio-content">
+              <div class="radio-title">📋 All Student List</div>
+              <div class="radio-desc">Download complete attendance report for all students in the class</div>
+            </div>
+          </label>
+          <label class="radio-option" [class.selected]="downloadFilter === 'below75'">
+            <input type="radio" name="filter" value="below75" [(ngModel)]="downloadFilter"/>
+            <div class="radio-content">
+              <div class="radio-title">⚠️ Students Below 75%</div>
+              <div class="radio-desc">Download list of students whose attendance is below 75%</div>
+            </div>
+          </label>
+        </div>
+
+        <h4 class="section-label" style="margin-top:1.5rem">Step 2 — Select Class & Format</h4>
+        <div class="controls-row">
+          <div class="form-group">
+            <label class="form-label">Class</label>
+            <select class="form-select" [(ngModel)]="downloadClass">
+              <option *ngFor="let c of classesList" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Format</label>
+            <select class="form-select" [(ngModel)]="downloadFormat">
+              <option value="excel">Excel (.xlsx)</option>
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary" (click)="previewReport()" [disabled]="isDownloading()">Preview</button>
+          <button class="btn btn-primary" (click)="downloadReportFile()" [disabled]="!reportLoaded()">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download {{ downloadFormat | uppercase }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Table -->
+      <div *ngIf="reportLoaded() && downloadReport().length > 0" class="glass-card">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead><tr><th>Reg No</th><th>Name</th><th>Present</th><th>Absent</th><th>Total</th><th>Percentage</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let row of downloadReport()" [class.below-row]="row.status === 'Below 75%'">
+                <td>{{ row.registerNumber }}</td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.present }}</td>
+                <td>{{ row.absent }}</td>
+                <td>{{ row.total }}</td>
+                <td><strong [style.color]="row.percentage < 75 ? 'var(--error)' : 'var(--success)'">{{ row.percentage }}%</strong></td>
+                <td><span class="badge" [ngClass]="row.status === 'Below 75%' ? 'badge-danger' : 'badge-success'">{{ row.status }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="reportLoaded() && downloadReport().length === 0" class="glass-card empty-state">
+        <p>No students found matching the selected filter.</p>
+      </div>
+    </div>
+
+  </main>
+</div>

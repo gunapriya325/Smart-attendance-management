@@ -1,0 +1,100 @@
+<div class="login-wrapper">
+  <div class="glow-orb orb-top"></div>
+  <div class="glow-orb orb-bottom"></div>
+
+  <div class="login-card glass-card animate-fade">
+    <!-- Header -->
+    <div class="card-header">
+      <div class="college-logo">
+        <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+          <rect width="64" height="64" rx="16" fill="url(#lgGrad)"/>
+          <path d="M12 44 L32 16 L52 44 Z" fill="white" opacity="0.9"/>
+          <rect x="24" y="32" width="16" height="12" rx="2" fill="white" opacity="0.75"/>
+          <defs>
+            <linearGradient id="lgGrad" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#1e40af"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="card-title">AVC College of Engineering</h1>
+      <p class="card-subtitle">Attendance Management System</p>
+    </div>
+
+    <!-- Login Form -->
+    <form class="login-form" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- ID Field -->
+      <div class="form-group">
+        <label class="form-label" for="registerId">Enter Your ID</label>
+        <div class="input-icon-wrapper">
+          <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+          <input
+            type="text" id="registerId" name="registerId"
+            class="form-input icon-pad"
+            [(ngModel)]="registerId"
+            (blur)="validateId()"
+            (ngModelChange)="idError = ''"
+            placeholder="e.g. 810020104001 or FAC-CSE-001"
+            autocomplete="username"
+          />
+        </div>
+        <p class="field-error" *ngIf="idError">{{ idError }}</p>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label class="form-label" for="password">Department Password</label>
+        <div class="input-icon-wrapper">
+          <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password" name="password"
+            class="form-input icon-pad pr-icon"
+            [(ngModel)]="password"
+            (blur)="validatePassword()"
+            (ngModelChange)="passwordError = ''"
+            placeholder="e.g. CSE S@2026 / CSE F@2026"
+            autocomplete="current-password"
+          />
+          <button type="button" class="eye-btn" (click)="togglePassword()" tabindex="-1">
+            <svg *ngIf="!showPassword" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg *ngIf="showPassword" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+        <p class="field-error" *ngIf="passwordError">{{ passwordError }}</p>
+        <!-- Password format hint -->
+        <div class="pwd-hint-box">
+          <strong>Format:</strong> Student → <code>CSE S@2026</code> &nbsp;|&nbsp;
+          Faculty → <code>CSE F@2026</code> &nbsp;|&nbsp;
+          Admin → <code>CSE A@2026</code> &nbsp;|&nbsp;
+          Institution → <code>AVC i@2026</code>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading()">
+        <span *ngIf="!isLoading()">Login to Portal</span>
+        <span *ngIf="isLoading()" class="spinner"></span>
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="card-footer">
+      <span>Don't have an account? <a routerLink="/signup" class="link-text">Register Now</a></span>
+      <a routerLink="/home" class="link-back">← Back to Home</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,190 @@
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+  padding: 1.5rem;
+}
+
+.glow-orb {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.12;
+  z-index: 0;
+}
+
+.orb-top {
+  top: 10%;
+  right: 15%;
+  background-color: var(--primary-light);
+}
+
+.orb-bottom {
+  bottom: 10%;
+  left: 15%;
+  background-color: var(--primary);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2.5rem;
+  z-index: 1;
+}
+
+.card-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.college-logo {
+  display: inline-flex;
+  margin-bottom: 1rem;
+  animation: pulseSlow 5s ease-in-out infinite;
+}
+
+.card-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 0.25rem;
+}
+
+.login-form {
+  margin-bottom: 1.5rem;
+}
+
+/* Input Icon overrides */
+.input-icon-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.icon-pad {
+  padding-left: 2.75rem;
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.85rem;
+  font-size: 1rem;
+}
+
+/* Footer layout */
+.card-footer {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 1.5rem;
+}
+
+.link-text {
+  color: var(--primary-light);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.link-text:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.link-back {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.link-back:hover {
+  color: var(--primary-light);
+}
+
+/* Loading Spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.8s ease-in-out infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Field Validation Error */
+.field-error {
+  font-size: 0.78rem;
+  color: var(--error);
+  font-weight: 600;
+  margin-top: 0.35rem;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Right-icon padding */
+.pr-icon { padding-right: 2.75rem; }
+
+/* Show/hide password eye button */
+.eye-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+.eye-btn:hover { color: var(--primary); }
+
+/* Password format hint box */
+.pwd-hint-box {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  background: rgba(59,130,246,0.06);
+  border: 1px solid rgba(59,130,246,0.15);
+  border-radius: 7px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.pwd-hint-box code {
+  background: rgba(59,130,246,0.1);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.75rem;
+  color: var(--primary);
+  font-weight: 700;
+}

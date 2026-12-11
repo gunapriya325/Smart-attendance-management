@@ -1,0 +1,342 @@
+<!-- Navbar -->
+<app-navbar title="Student Dashboard" (toggleSidebar)="toggleSidebar()"></app-navbar>
+
+<!-- Sidebar backdrop (closes sidebar when clicked) -->
+<div class="sidebar-backdrop" [class.active]="sidebarOpen()" (click)="toggleSidebar()"></div>
+
+<div class="dashboard-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar glass-card" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <svg class="animated-student" viewBox="0 0 120 120" width="72" height="72">
+        <circle cx="60" cy="40" r="22" fill="url(#stud-skin)"/>
+        <path d="M60 12 L38 25 L60 38 L82 25 Z" fill="#1e293b"/>
+        <circle cx="52" cy="40" r="4" fill="none" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="68" cy="40" r="4" fill="none" stroke="#1e293b" stroke-width="2"/>
+        <path d="M54 50 Q60 55 66 50" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+        <path d="M26 100 C26 80 40 68 60 68 C80 68 94 80 94 100 Z" fill="#1e40af"/>
+        <defs>
+          <linearGradient id="stud-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffedd5"/>
+            <stop offset="100%" stop-color="#fed7aa"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <h3 class="sidebar-user-name">{{ studentName }}</h3>
+      <p class="sidebar-user-role">Student · {{ registerNumber }}</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button class="menu-item" [class.active]="activeTab() === 'dashboard'" (click)="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'attendance'" (click)="switchTab('attendance')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Attendance %</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'leave'" (click)="switchTab('leave')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <span>Leave Inform</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'history'" (click)="switchTab('history')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Leave History</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'profile'" (click)="switchTab('profile')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </button>
+      <button class="menu-item logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Logout</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- TAB: Dashboard -->
+    <div *ngIf="activeTab() === 'dashboard'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Welcome back, {{ studentName }}!</h2>
+        <p>Here is your attendance summary.</p>
+      </div>
+
+      <div class="stats-grid">
+        <!-- Academic Info -->
+        <div class="glass-card detail-card">
+          <h4 class="card-sec-title">Academic Info</h4>
+          <div class="info-list">
+            <div class="info-item"><span class="label">Department:</span><span class="val">{{ dashboardData()?.department }}</span></div>
+            <div class="info-item"><span class="label">Year / Sec:</span><span class="val">Year {{ dashboardData()?.year }} / {{ dashboardData()?.section }}</span></div>
+            <div class="info-item"><span class="label">Semester:</span><span class="val">Semester {{ dashboardData()?.semester }}</span></div>
+            <div class="info-item"><span class="label">Register No:</span><span class="val">{{ dashboardData()?.registerNumber }}</span></div>
+          </div>
+        </div>
+
+        <!-- Circular Gauge -->
+        <div class="glass-card gauge-card">
+          <div class="gauge-content">
+            <svg viewBox="0 0 120 120" class="circular-progress">
+              <circle cx="60" cy="60" r="50" class="progress-bg"/>
+              <circle cx="60" cy="60" r="50" class="progress-bar"
+                [style.strokeDashoffset]="314 - (314 * (dashboardData()?.stats?.overall || 0) / 100)"/>
+              <text x="60" y="66" class="progress-text">{{ dashboardData()?.stats?.overall }}%</text>
+            </svg>
+            <div class="gauge-label">
+              <h4>Overall Attendance</h4>
+              <p>{{ dashboardData()?.stats?.present }} classes attended</p>
+              <p>{{ dashboardData()?.stats?.absent }} classes missed</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Periods -->
+      <div class="glass-card period-card-list">
+        <h4 class="card-sec-title">Today's Attendance Status</h4>
+        <div class="periods-grid">
+          <div *ngFor="let status of dashboardData()?.todayAttendance; let i = index"
+            class="period-item"
+            [ngClass]="status.toLowerCase().replace(' ', '-')">
+            <span class="p-num">Period {{ i + 1 }}</span>
+            <span class="p-status">{{ status }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications (attendance-based) -->
+      <div class="glass-card notifications-card">
+        <h4 class="card-sec-title">Notifications</h4>
+        <div class="notif-list">
+          <div *ngFor="let notif of dashboardData()?.notifications"
+            class="notif-item" [ngClass]="getNotifClass(notif.type)">
+            <div class="notif-icon">
+              {{ notif.type === 'success' ? '🏆' : notif.type === 'warning' ? '⚠️' : notif.type === 'danger' ? '🚨' : 'ℹ️' }}
+            </div>
+            <div class="notif-desc">
+              <h5>{{ notif.title }}</h5>
+              <p>{{ notif.message }}</p>
+            </div>
+          </div>
+          <div *ngIf="!dashboardData()?.notifications?.length" class="empty-state">
+            <p>No notifications at this time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Attendance % -->
+    <div *ngIf="activeTab() === 'attendance'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Detailed Attendance</h2>
+        <p>Subject-wise and monthly attendance analytics.</p>
+      </div>
+
+      <div class="attendance-grids">
+        <!-- Subject-wise -->
+        <div class="glass-card charts-card">
+          <h4 class="card-sec-title">Subject-Wise Attendance</h4>
+          <div *ngIf="subjectKeys().length === 0" class="empty-state">
+            <p>No subject data available yet. Attendance will appear once faculty marks classes.</p>
+          </div>
+          <div class="subject-progress-list">
+            <div *ngFor="let key of subjectKeys()" class="sub-progress-item">
+              <div class="sub-details">
+                <div>
+                  <span class="sub-name">{{ key }}</span>
+                  <span class="sub-code">{{ getSubjectData(key)?.code }}</span>
+                </div>
+                <span class="sub-pct" [class.low-pct]="getSubjectData(key)?.percentage < 75">
+                  {{ getSubjectData(key)?.percentage }}%
+                </span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill"
+                  [style.width.%]="getSubjectData(key)?.percentage"
+                  [class.low-attendance]="getSubjectData(key)?.percentage < 75">
+                </div>
+              </div>
+              <div class="sub-counts">
+                {{ getSubjectData(key)?.present }} present / {{ getSubjectData(key)?.total }} total
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly -->
+        <div class="glass-card charts-card">
+          <h4 class="card-sec-title">Monthly Attendance</h4>
+          <div *ngIf="monthlyKeys().length === 0" class="empty-state">
+            <p>No monthly data yet.</p>
+          </div>
+          <div class="subject-progress-list">
+            <div *ngFor="let key of monthlyKeys()" class="sub-progress-item">
+              <div class="sub-details">
+                <span class="sub-name">{{ key }}</span>
+                <span class="sub-pct" [class.low-pct]="$any(dashboardData()?.stats?.monthly)[key] < 75">
+                  {{ $any(dashboardData()?.stats?.monthly)[key] }}%
+                </span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="background: var(--success)"
+                  [style.width.%]="$any(dashboardData()?.stats?.monthly)[key]"
+                  [class.low-attendance]="$any(dashboardData()?.stats?.monthly)[key] < 75">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Leave -->
+    <div *ngIf="activeTab() === 'leave'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Submit Leave Application</h2>
+        <p>Notify faculty and administrators about your absence.</p>
+      </div>
+
+      <div class="glass-card form-container-card">
+        <form (ngSubmit)="submitLeave()" class="leave-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="leaveDate">Date of Absence *</label>
+              <input type="date" id="leaveDate" name="leaveDate" class="form-input" [(ngModel)]="leaveDate" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="leaveType">Leave Type *</label>
+              <select id="leaveType" name="leaveType" class="form-select" [(ngModel)]="leaveType">
+                <option value="Personal">Personal Leave</option>
+                <option value="Medical">Medical Leave</option>
+                <option value="OD">On-Duty (OD)</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="leaveReason">Reason *</label>
+              <textarea id="leaveReason" name="leaveReason" class="form-input text-area"
+                [(ngModel)]="leaveReason" rows="3" placeholder="Provide detailed reason..." required></textarea>
+            </div>
+          </div>
+
+          <div class="form-group file-upload-group">
+            <label class="form-label">Supporting Document (Medical/OD Letter)</label>
+            <div class="file-drop-area" [class.has-file]="selectedDoc">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+              </svg>
+              <span>{{ selectedDoc ? selectedDoc.name : 'Choose file (PDF/Image)' }}</span>
+              <input type="file" class="file-input" (change)="onFileSelected($event)" accept=".pdf,.png,.jpg,.jpeg"/>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-submit" [disabled]="isSubmitting()">
+            <span *ngIf="!isSubmitting()">Submit Application</span>
+            <span *ngIf="isSubmitting()" class="spinner"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB: History -->
+    <div *ngIf="activeTab() === 'history'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Leave History</h2>
+        <p>All your submitted leave applications and their status.</p>
+      </div>
+
+      <div class="glass-card">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Type</th><th>Reason</th><th>Document</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of leaveHistory()">
+                <td>{{ item.date }}</td>
+                <td><span class="badge badge-info">{{ item.leaveType }}</span></td>
+                <td>{{ item.reason }}</td>
+                <td>
+                  <a *ngIf="item.documentUrl" [href]="'http://localhost:5000' + item.documentUrl" target="_blank" class="doc-link">View</a>
+                  <span *ngIf="!item.documentUrl" class="no-doc">—</span>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="{
+                    'badge-success': item.status === 'Approved',
+                    'badge-danger':  item.status === 'Rejected',
+                    'badge-warning': item.status === 'Pending'
+                  }">{{ item.status }}</span>
+                </td>
+              </tr>
+              <tr *ngIf="leaveHistory().length === 0">
+                <td colspan="5" class="text-center empty-row">No leave records yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Profile -->
+    <div *ngIf="activeTab() === 'profile'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>My Profile</h2>
+        <p>Your academic and system profile information.</p>
+      </div>
+
+      <div class="glass-card profile-details-card">
+        <div class="profile-avatar-container">
+          <div class="avatar-logo">🎓</div>
+          <h3>{{ studentName }}</h3>
+          <p>{{ registerNumber }}</p>
+        </div>
+
+        <div class="profile-info-grid">
+          <div class="p-info-item">
+            <span class="p-label">Full Name</span>
+            <span class="p-value">{{ studentName }}</span>
+          </div>
+          <div class="p-info-item">
+            <span class="p-label">Register Number</span>
+            <span class="p-value">{{ registerNumber }}</span>
+          </div>
+          <div class="p-info-item">
+            <span class="p-label">Department</span>
+            <span class="p-value">{{ dashboardData()?.department }}</span>
+          </div>
+          <div class="p-info-item">
+            <span class="p-label">Year / Section</span>
+            <span class="p-value">Year {{ dashboardData()?.year }} / Section {{ dashboardData()?.section }}</span>
+          </div>
+          <div class="p-info-item">
+            <span class="p-label">Semester</span>
+            <span class="p-value">Semester {{ dashboardData()?.semester }}</span>
+          </div>
+          <div class="p-info-item">
+            <span class="p-label">Overall Attendance</span>
+            <span class="p-value" [style.color]="(dashboardData()?.stats?.overall || 0) < 75 ? 'var(--error)' : 'var(--success)'">
+              {{ dashboardData()?.stats?.overall }}%
+            </span>
+          </div>
+          <div class="p-info-item full-width">
+            <span class="p-label">College ID Card</span>
+            <span class="p-value">
+              <button class="btn btn-secondary btn-sm" (click)="openIdCard()">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+                View Attached ID Card
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>

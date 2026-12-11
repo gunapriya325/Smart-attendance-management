@@ -1,0 +1,127 @@
+<div class="signup-wrapper">
+  <div class="glow-orb orb-top"></div>
+  <div class="glow-orb orb-bottom"></div>
+
+  <div class="signup-card glass-card animate-fade">
+    <!-- Header -->
+    <div class="card-header">
+      <h1 class="card-title">Create Account</h1>
+      <p class="card-subtitle">AVC College of Engineering — Attendance System</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label class="form-label" for="role">Role *</label>
+        <select id="role" name="role" class="form-select" [(ngModel)]="role" (ngModelChange)="validateRole()">
+          <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+        <p class="field-error" *ngIf="errors['role']">{{ errors['role'] }}</p>
+      </div>
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label class="form-label" for="name">Full Name *</label>
+        <input type="text" id="name" name="name" class="form-input"
+          [(ngModel)]="name"
+          (blur)="validateName()"
+          (ngModelChange)="errors['name'] = ''"
+          placeholder="Enter your full name (letters only)"/>
+        <p class="field-error" *ngIf="errors['name']">{{ errors['name'] }}</p>
+      </div>
+
+      <!-- Department (hidden for institution) -->
+      <div class="form-group" *ngIf="showDepartment">
+        <label class="form-label" for="department">Department *</label>
+        <select id="department" name="department" class="form-select"
+          [(ngModel)]="department"
+          (ngModelChange)="validateDepartment()">
+          <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+        </select>
+        <p class="field-error" *ngIf="errors['department']">{{ errors['department'] }}</p>
+      </div>
+
+      <!-- Register / Staff ID -->
+      <div class="form-group">
+        <label class="form-label" for="regId">
+          {{ role === 'student' ? 'Register Number *' : role === 'faculty' ? 'Staff ID *' : role === 'admin' ? 'Admin ID *' : 'Institution ID *' }}
+        </label>
+        <div class="input-icon-wrapper">
+          <input type="text" id="regId" name="regId" class="form-input"
+            [(ngModel)]="registerNumberOrStaffId"
+            (blur)="validateId()"
+            (ngModelChange)="errors['id'] = ''; idAvailable = null"
+            [placeholder]="role === 'student' ? 'e.g. 810020104001' : role === 'faculty' ? 'e.g. FAC-CSE-001' : 'e.g. ADM-001'"/>
+          <!-- availability indicator -->
+          <span class="id-status" *ngIf="idCheckLoading">
+            <span class="mini-spinner"></span>
+          </span>
+          <span class="id-status success" *ngIf="!idCheckLoading && idAvailable === true">✓</span>
+          <span class="id-status error"   *ngIf="!idCheckLoading && idAvailable === false">✗</span>
+        </div>
+        <p class="field-error" *ngIf="errors['id']">{{ errors['id'] }}</p>
+        <p class="field-hint" *ngIf="!errors['id'] && idAvailable === true">✓ This ID is available</p>
+      </div>
+
+      <!-- Student-specific: Year & Section -->
+      <div class="form-row" *ngIf="showStudentFields">
+        <div class="form-group">
+          <label class="form-label" for="year">Year of Study *</label>
+          <select id="year" name="year" class="form-select"
+            [(ngModel)]="year" (ngModelChange)="validateYear()">
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+          <p class="field-error" *ngIf="errors['year']">{{ errors['year'] }}</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="section">Section *</label>
+          <select id="section" name="section" class="form-select"
+            [(ngModel)]="section" (ngModelChange)="validateSection()">
+            <option *ngFor="let s of sections" [value]="s">Section {{ s }}</option>
+          </select>
+          <p class="field-error" *ngIf="errors['section']">{{ errors['section'] }}</p>
+        </div>
+      </div>
+
+      <!-- ID Card Upload (student & faculty) -->
+      <div class="form-group" *ngIf="showIdCard">
+        <label class="form-label">College ID Card * (JPG/PNG/PDF, max 5MB)</label>
+        <div class="file-drop-area" [class.has-file]="selectedFile">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          <span>{{ selectedFile ? selectedFile.name : 'Click to upload College ID Card' }}</span>
+          <input type="file" class="file-input"
+            (change)="onFileSelected($event)"
+            accept=".pdf,.png,.jpg,.jpeg"/>
+        </div>
+        <p class="field-error" *ngIf="errors['file']">{{ errors['file'] }}</p>
+      </div>
+
+      <!-- Dept Password Note -->
+      <div class="info-box">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>Your login password will be the <strong>department password</strong> provided by your admin. You do not create a password here.</span>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading()">
+        <span *ngIf="!isLoading()">Create Account</span>
+        <span *ngIf="isLoading()" class="spinner"></span>
+      </button>
+    </form>
+
+    <div class="card-footer">
+      <span>Already registered? <a routerLink="/login" class="link-text">Login here</a></span>
+      <a routerLink="/home" class="link-back">← Back to Home</a>
+    </div>
+  </div>
+</div>

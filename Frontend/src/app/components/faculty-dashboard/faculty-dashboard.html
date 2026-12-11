@@ -1,0 +1,396 @@
+<!-- Navbar -->
+<app-navbar title="Faculty Dashboard" (toggleSidebar)="toggleSidebar()"></app-navbar>
+
+<!-- Sidebar backdrop -->
+<div class="sidebar-backdrop" [class.active]="sidebarOpen()" (click)="toggleSidebar()"></div>
+
+<div class="dashboard-container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar glass-card" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <svg class="animated-faculty" viewBox="0 0 120 120" width="72" height="72" fill="none">
+        <circle cx="60" cy="38" r="22" fill="#dbeafe"/>
+        <path d="M26 100 C26 78 40 65 60 65 C80 65 94 78 94 100 Z" fill="#1e40af"/>
+        <rect x="52" y="65" width="16" height="20" rx="2" fill="white" opacity="0.8"/>
+        <rect x="44" y="50" width="32" height="18" rx="4" fill="#93c5fd"/>
+      </svg>
+      <h3 class="sidebar-user-name">{{ facultyName }}</h3>
+      <p class="sidebar-user-role">Faculty · {{ department }}</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button class="menu-item" [class.active]="activeTab() === 'dashboard'" (click)="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'register'" (click)="switchTab('register')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Class Register</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'leaves'" (click)="switchTab('leaves')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Leave Requests</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'report'" (click)="switchTab('report')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Download Report</span>
+      </button>
+      <button class="menu-item" [class.active]="activeTab() === 'profile'" (click)="switchTab('profile')">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </button>
+      <button class="menu-item logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Logout</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- TAB: Dashboard -->
+    <div *ngIf="activeTab() === 'dashboard'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Welcome, {{ facultyName }}!</h2>
+        <p>Your assigned classes and subjects for {{ department }} department.</p>
+      </div>
+
+      <!-- Assigned Classes & Subjects (replaces guidelines) -->
+      <div *ngIf="assignedClasses().length > 0" class="assigned-grid">
+        <div *ngFor="let cls of assignedClasses()" class="glass-card class-card">
+          <div class="class-card-header">
+            <div class="class-badge">{{ cls.className }}</div>
+            <span class="dept-tag">{{ cls.department }}</span>
+          </div>
+          <div class="subjects-list-mini">
+            <h5 class="subjects-label">Subjects Assigned:</h5>
+            <div *ngFor="let sub of cls.subjects" class="mini-subject-row">
+              <span class="mini-subject-name">{{ sub.name }}</span>
+              <span class="mini-subject-code">{{ sub.code }}</span>
+            </div>
+            <p *ngIf="cls.subjects.length === 0" class="no-subjects">No subjects assigned yet. Contact admin.</p>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="assignedClasses().length === 0" class="glass-card empty-state">
+        <p>No classes assigned yet. Please contact your department admin to assign classes and subjects.</p>
+      </div>
+    </div>
+
+    <!-- TAB: Class Register -->
+    <div *ngIf="activeTab() === 'register'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Class Attendance Register</h2>
+        <p>Select class and date, choose subject per period, then mark attendance.</p>
+      </div>
+
+      <!-- Controls -->
+      <div class="glass-card register-controls">
+        <div class="controls-row">
+          <div class="form-group">
+            <label class="form-label">Class</label>
+            <select class="form-select" [(ngModel)]="selectedClass" (ngModelChange)="onClassChange()">
+              <option *ngFor="let cls of assignedClasses()" [value]="cls.className">{{ cls.className }}</option>
+              <option *ngFor="let cls of classesList" [value]="cls">{{ cls }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-input" [(ngModel)]="selectedDate"/>
+          </div>
+
+          <!-- Regular / Lab radio buttons (replaces Bypass Time Lock) -->
+          <div class="period-mode-group">
+            <label class="form-label">Period Type</label>
+            <div class="radio-row">
+              <label class="radio-option-pill" [class.selected]="periodMode === 'regular'">
+                <input type="radio" name="periodMode" [(ngModel)]="periodMode" value="regular"/> Regular Periods
+              </label>
+              <label class="radio-option-pill" [class.selected]="periodMode === 'lab'">
+                <input type="radio" name="periodMode" [(ngModel)]="periodMode" value="lab"/> Lab Periods
+              </label>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" (click)="loadAttendanceGrid()">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Load Grid
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Attendance Table (handwritten register format) ── -->
+      <div *ngIf="attendanceGrid().length > 0" class="register-table-wrap glass-card">
+
+        <!-- Legend -->
+        <div class="register-legend">
+          <span class="legend-present">■ Present (default)</span>
+          <span class="legend-absent">■ Absent</span>
+          <span class="legend-hint">Click any cell to toggle Present ↔ Absent</span>
+        </div>
+
+        <div class="table-scroll-x">
+          <table class="register-table">
+            <thead>
+              <!-- Row 1: Reg No + Period numbers -->
+              <tr class="reg-header-row">
+                <th class="reg-no-cell sticky-col">Reg No</th>
+                <th *ngFor="let p of periods" class="period-header-cell">
+                  <div class="period-label">P{{ p }}</div>
+                  <!-- Subject dropdown per period -->
+                  <select class="subject-mini-select"
+                    [(ngModel)]="periodSubjects[p]"
+                    [compareWith]="compareSubs">
+                    <option *ngFor="let sub of availableSubjects()" [ngValue]="sub">
+                      {{ sub.code }}
+                    </option>
+                    <option *ngIf="availableSubjects().length === 0" [ngValue]="null">—</option>
+                  </select>
+                </th>
+              </tr>
+              <!-- Row 2: Full subject name display -->
+              <tr class="subject-name-row">
+                <th class="reg-no-cell sticky-col"></th>
+                <th *ngFor="let p of periods" class="subject-name-cell">
+                  {{ periodSubjects[p]?.name || '—' }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let stu of attendanceGrid(); let si = index" class="student-register-row">
+                <td class="reg-no-cell sticky-col">{{ stu.registerNumber }}</td>
+                <td *ngFor="let p of periods"
+                    class="attendance-cell"
+                    [class.cell-present]="stu.periods[p-1] === 'Present'"
+                    [class.cell-absent]="stu.periods[p-1] === 'Absent'">
+                  <div class="status-btn-box" (click)="togglePeriodStatus(si, p)" title="Click to toggle Present / Absent">
+                    <span class="status-pill-text">{{ stu.periods[p-1] === 'Present' ? 'Present' : 'Absent' }}</span>
+                  </div>
+                  <button type="button" class="informed-sub-btn" (click)="$event.stopPropagation(); checkInformedLeave(stu, p)">
+                    Informed?
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Save Attendance Button at bottom -->
+        <div class="save-btn-row">
+          <button class="btn btn-primary btn-save-all" (click)="saveAllAttendance()" [disabled]="isMarkingLoading()">
+            <span *ngIf="!isMarkingLoading()">💾 Save Attendance</span>
+            <span *ngIf="isMarkingLoading()">Saving...</span>
+          </button>
+          <p class="save-hint">This saves attendance for all 8 periods at once.</p>
+        </div>
+      </div>
+
+      <div *ngIf="attendanceGrid().length === 0" class="glass-card empty-state">
+        <p>Click "Load Grid" to view students for the selected class and date.</p>
+      </div>
+    </div>
+
+    <!-- TAB: Leaves -->
+    <div *ngIf="activeTab() === 'leaves'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Leave Requests</h2>
+        <p>Review and approve/reject leave and OD applications from students.</p>
+      </div>
+
+      <div class="glass-card">
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr><th>Student</th><th>Reg No</th><th>Date</th><th>Type</th><th>Reason</th><th>Doc</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let req of leaveRequests()">
+                <td>{{ req.student?.name }}</td>
+                <td>{{ req.student?.registerNumberOrStaffId }}</td>
+                <td>{{ req.date }}</td>
+                <td><span class="badge badge-info">{{ req.leaveType }}</span></td>
+                <td>{{ req.reason }}</td>
+                <td>
+                  <a *ngIf="req.documentUrl" [href]="'http://localhost:5000' + req.documentUrl" target="_blank" class="doc-link">View</a>
+                  <span *ngIf="!req.documentUrl">—</span>
+                </td>
+                <td><span class="badge" [ngClass]="{'badge-success': req.status==='Approved','badge-danger': req.status==='Rejected','badge-warning': req.status==='Pending'}">{{ req.status }}</span></td>
+                <td>
+                  <div class="flex-row" *ngIf="req.status === 'Pending'">
+                    <button class="btn btn-xs btn-success" (click)="actionLeave(req._id, 'Approved')">✓ Approve</button>
+                    <button class="btn btn-xs btn-danger"  (click)="actionLeave(req._id, 'Rejected')">✗ Reject</button>
+                  </div>
+                  <span *ngIf="req.status !== 'Pending'" class="text-muted-sm">Done</span>
+                </td>
+              </tr>
+              <tr *ngIf="leaveRequests().length === 0">
+                <td colspan="8" class="text-center empty-row">No leave requests found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Download Report -->
+    <div *ngIf="activeTab() === 'report'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Download Attendance Report</h2>
+        <p>Select a class and subject to preview and download clean attendance percentage report.</p>
+      </div>
+
+      <div class="glass-card report-controls">
+        <div class="controls-row">
+          <div class="form-group">
+            <label class="form-label">Select Class</label>
+            <select class="form-select" [(ngModel)]="reportClass" (ngModelChange)="onReportClassChange()">
+              <option *ngFor="let cls of assignedClasses()" [value]="cls.className">{{ cls.className }}</option>
+              <option *ngFor="let cls of classesList" [value]="cls">{{ cls }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Select Subject</label>
+            <select class="form-select" [(ngModel)]="reportSubject">
+              <option *ngFor="let sub of reportSubjectsList()" [value]="sub.code">
+                {{ sub.name }} ({{ sub.code }})
+              </option>
+              <option *ngIf="reportSubjectsList().length === 0" value="">No subjects available</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Format</label>
+            <select class="form-select" [(ngModel)]="reportFormat">
+              <option value="excel">Excel (.xlsx)</option>
+              <option value="pdf">PDF</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+
+          <button class="btn btn-secondary" (click)="loadReport()" [disabled]="isReportLoading()">
+            Preview Report
+          </button>
+          <button class="btn btn-primary" (click)="downloadReport()" [disabled]="!reportLoaded()">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download {{ reportFormat | uppercase }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Preview Table (Borderless clean table style format) -->
+      <div *ngIf="reportLoaded() && reportData().length > 0" class="glass-card clean-report-card">
+        <div class="table-responsive">
+          <table class="borderless-report-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Register Number</th>
+                <th>Subject Name</th>
+                <th>Attendance Percentage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of reportData()">
+                <td><strong>{{ row['Name'] }}</strong></td>
+                <td>{{ row['Register Number'] }}</td>
+                <td>{{ row['Subject Name'] }}</td>
+                <td><span class="pct-clean-badge">{{ row['Attendance Percentage'] }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="reportLoaded() && reportData().length === 0" class="glass-card empty-state">
+        <p>No student data found for this class and subject.</p>
+      </div>
+    </div>
+
+    <!-- TAB: Profile -->
+    <div *ngIf="activeTab() === 'profile'" class="animate-fade">
+      <div class="welcome-header">
+        <h2>Faculty Profile</h2>
+        <p>Your faculty information and credentials.</p>
+      </div>
+
+      <div class="glass-card profile-details-card">
+        <div class="profile-avatar-container">
+          <div class="avatar-logo">👨‍🏫</div>
+          <h3>{{ facultyName }}</h3>
+          <p>{{ staffId }}</p>
+        </div>
+        <div class="profile-info-grid">
+          <div class="p-info-item"><span class="p-label">Full Name</span><span class="p-value">{{ facultyName }}</span></div>
+          <div class="p-info-item"><span class="p-label">Staff ID</span><span class="p-value">{{ staffId }}</span></div>
+          <div class="p-info-item"><span class="p-label">Department</span><span class="p-value">{{ department }}</span></div>
+          <div class="p-info-item"><span class="p-label">Classes Assigned</span><span class="p-value">{{ assignedClasses().length }}</span></div>
+          <div class="p-info-item full-width">
+            <span class="p-label">College ID Card</span>
+            <span class="p-value">
+              <button class="btn btn-secondary btn-sm" (click)="openIdCard()">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                View Attached ID Card
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Leave Information Popup Modal -->
+<div class="modal-overlay" *ngIf="showLeaveModal()" (click)="closeLeaveModal()">
+  <div class="modal-box glass-card animate-scale" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <span class="modal-tag">Student Leave Details</span>
+        <h3>{{ selectedLeaveInfo()?.studentName }}</h3>
+      </div>
+      <button class="modal-close-btn" (click)="closeLeaveModal()">✕</button>
+    </div>
+    <div class="modal-body" *ngIf="selectedLeaveInfo()">
+      <div class="leave-popup-grid">
+        <div class="popup-item">
+          <span class="pop-label">Register Number</span>
+          <span class="pop-val">{{ selectedLeaveInfo()?.registerNumber }}</span>
+        </div>
+        <div class="popup-item">
+          <span class="pop-label">Date</span>
+          <span class="pop-val">{{ selectedLeaveInfo()?.date }}</span>
+        </div>
+        <div class="popup-item">
+          <span class="pop-label">Type</span>
+          <span class="pop-val badge badge-info">{{ selectedLeaveInfo()?.leaveType }}</span>
+        </div>
+        <div class="popup-item">
+          <span class="pop-label">Status</span>
+          <span class="pop-val badge" [ngClass]="{
+            'badge-success': selectedLeaveInfo()?.status === 'Approved',
+            'badge-danger': selectedLeaveInfo()?.status === 'Rejected',
+            'badge-warning': selectedLeaveInfo()?.status === 'Pending'
+          }">{{ selectedLeaveInfo()?.status }}</span>
+        </div>
+        <div class="popup-item full-width">
+          <span class="pop-label">Reason</span>
+          <p class="pop-reason">{{ selectedLeaveInfo()?.reason }}</p>
+        </div>
+        <div class="popup-item full-width" *ngIf="selectedLeaveInfo()?.documentUrl">
+          <span class="pop-label">Document Attachment</span>
+          <a [href]="'http://localhost:5000' + selectedLeaveInfo()?.documentUrl" target="_blank" class="doc-link-btn">
+            📄 View Attached Document
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeLeaveModal()">Close</button>
+    </div>
+  </div>
+</div>
+

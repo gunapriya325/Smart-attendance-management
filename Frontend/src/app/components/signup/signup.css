@@ -1,0 +1,149 @@
+.signup-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2rem 1.5rem;
+  position: relative;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.12;
+  z-index: 0;
+}
+.orb-top { width: 350px; height: 350px; background: var(--primary-light); top: -80px; right: 10%; }
+.orb-bottom { width: 450px; height: 450px; background: var(--primary); bottom: -100px; left: 5%; }
+
+.signup-card {
+  width: 100%;
+  max-width: 540px;
+  padding: 2.5rem;
+  z-index: 1;
+  margin: 1rem 0;
+}
+
+.card-header { text-align: center; margin-bottom: 2rem; }
+.card-title { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
+.card-subtitle { font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500; }
+
+/* Two-column row for year + section */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+/* Field error */
+.field-error {
+  font-size: 0.775rem;
+  color: var(--error);
+  font-weight: 600;
+  margin-top: 0.3rem;
+  animation: fadeIn 0.2s ease;
+}
+
+.field-hint {
+  font-size: 0.775rem;
+  color: var(--success);
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+/* ID availability status badge */
+.id-status {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.id-status.success { color: var(--success); }
+.id-status.error   { color: var(--error); }
+
+.mini-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(59,130,246,0.3);
+  border-top-color: var(--primary-light);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  display: inline-block;
+}
+
+/* File upload */
+.file-drop-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--glass-border);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-primary);
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s, background 0.2s;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-drop-area:hover { border-color: var(--primary-light); color: var(--primary); }
+.file-drop-area.has-file { border-color: var(--success); background: rgba(16,185,129,0.04); color: var(--success); }
+.file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Info box */
+.info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--border-radius-sm);
+  background: rgba(59, 130, 246, 0.07);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  font-size: 0.83rem;
+  color: var(--primary);
+  margin-bottom: 1.25rem;
+  line-height: 1.4;
+}
+.info-box svg { flex-shrink: 0; margin-top: 1px; }
+
+/* Block button */
+.btn-block { width: 100%; padding: 0.875rem; font-size: 1rem; }
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.card-footer {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.link-text { color: var(--primary-light); font-weight: 600; }
+.link-text:hover { text-decoration: underline; }
+.link-back { font-size: 0.82rem; color: var(--text-muted); }
+.link-back:hover { color: var(--primary-light); }

@@ -1,0 +1,127 @@
+.app-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  height: 62px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 2px 16px rgba(31, 38, 135, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 500;
+}
+
+.navbar-left { display: flex; align-items: center; gap: 0.85rem; }
+.navbar-right { display: flex; align-items: center; gap: 0.65rem; }
+
+/* Hamburger */
+.hamburger-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.hamburger-btn:hover { background: rgba(59,130,246,0.1); }
+
+/* Brand */
+.navbar-brand { display: flex; align-items: center; gap: 0.65rem; }
+
+.brand-logo {
+  display: flex;
+  animation: pulseSlow 6s ease-in-out infinite;
+}
+
+.navbar-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+
+@media (max-width: 768px) {
+  .navbar-title { font-size: 0.85rem; max-width: 200px; }
+}
+
+@media (max-width: 480px) {
+  .navbar-title { display: none; }
+}
+
+/* Icon buttons */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.icon-btn:hover { background: var(--bg-primary); color: var(--primary); }
+
+.logout-btn:hover { background: rgba(239,68,68,0.08); color: var(--error); border-color: rgba(239,68,68,0.2); }
+
+/* User chip */
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  background: var(--bg-secondary);
+}
+
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary-gradient);
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.user-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.user-role {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 576px) {
+  .user-info { display: none; }
+  .user-chip { padding: 0.25rem; }
+}
