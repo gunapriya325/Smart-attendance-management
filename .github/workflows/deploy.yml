@@ -47,7 +47,7 @@ jobs:
       - name: Upload build files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: Frontend/dist/frontend/browser
+          path: Frontend/dist/frontend
 
   deploy:
     environment:
