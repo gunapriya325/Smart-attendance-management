@@ -6,8 +6,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class InstitutionService {
-  private readonly API_URL = 'http://localhost:5000/api/institution';
-  private readonly REPORTS_URL = 'http://localhost:5000/api/reports';
+  private readonly API_URL = 'https://smart-attendance-management-zmbn.onrender.com/api/institution';
+  private readonly REPORTS_URL = 'https://smart-attendance-management-zmbn.onrender.com/api/reports';
 
   constructor(private http: HttpClient) {}
 

@@ -98,7 +98,7 @@
                 <td>{{ od.date }}</td>
                 <td>{{ od.reason }}</td>
                 <td>
-                  <a *ngIf="od.documentUrl" [href]="'http://localhost:5000' + od.documentUrl" target="_blank" class="doc-link">View</a>
+                  <a *ngIf="od.documentUrl" [href]="'https://smart-attendance-management-zmbn.onrender.com' + od.documentUrl" target="_blank" class="doc-link">View</a>
                   <span *ngIf="!od.documentUrl">—</span>
                 </td>
                 <td><span class="badge" [ngClass]="{'badge-success': od.status==='Approved','badge-danger': od.status==='Rejected','badge-warning': od.status==='Pending'}">{{ od.status }}</span></td>

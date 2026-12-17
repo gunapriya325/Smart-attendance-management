@@ -214,7 +214,7 @@
                 <td><span class="badge badge-info">{{ req.leaveType }}</span></td>
                 <td>{{ req.reason }}</td>
                 <td>
-                  <a *ngIf="req.documentUrl" [href]="'http://localhost:5000' + req.documentUrl" target="_blank" class="doc-link">View</a>
+                  <a *ngIf="req.documentUrl" [href]="'https://smart-attendance-management-zmbn.onrender.com' + req.documentUrl" target="_blank" class="doc-link">View</a>
                   <span *ngIf="!req.documentUrl">—</span>
                 </td>
                 <td><span class="badge" [ngClass]="{'badge-success': req.status==='Approved','badge-danger': req.status==='Rejected','badge-warning': req.status==='Pending'}">{{ req.status }}</span></td>
@@ -382,7 +382,7 @@
         </div>
         <div class="popup-item full-width" *ngIf="selectedLeaveInfo()?.documentUrl">
           <span class="pop-label">Document Attachment</span>
-          <a [href]="'http://localhost:5000' + selectedLeaveInfo()?.documentUrl" target="_blank" class="doc-link-btn">
+          <a [href]="'https://smart-attendance-management-zmbn.onrender.com' + selectedLeaveInfo()?.documentUrl" target="_blank" class="doc-link-btn">
             📄 View Attached Document
           </a>
         </div>

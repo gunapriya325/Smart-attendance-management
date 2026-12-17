@@ -80,7 +80,7 @@ export class StudentDashboardComponent implements OnInit {
 
   openIdCard(): void {
     if (this.idCardUrl) {
-      window.open(`http://localhost:5000${this.idCardUrl}`, '_blank');
+      window.open(`https://smart-attendance-management-zmbn.onrender.com${this.idCardUrl}`, '_blank');
     } else {
       this.notification.warning('No ID card found for your profile');
     }

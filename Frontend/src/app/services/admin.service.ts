@@ -26,8 +26,8 @@ export interface FacultyAssignment {
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  private readonly API_URL = 'http://localhost:5000/api/admin';
-  private readonly REPORTS_URL = 'http://localhost:5000/api/reports';
+  private readonly API_URL = 'https://smart-attendance-management-zmbn.onrender.com/api/admin';
+  private readonly REPORTS_URL = 'https://smart-attendance-management-zmbn.onrender.com/api/reports';
 
   constructor(private http: HttpClient) {}
 

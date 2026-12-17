@@ -40,7 +40,7 @@ export interface StudentDashboardResponse {
 
 @Injectable({ providedIn: 'root' })
 export class StudentService {
-  private readonly API = 'http://localhost:5000/api/student';
+  private readonly API = 'https://smart-attendance-management-zmbn.onrender.com/api/student';
 
   constructor(private http: HttpClient) {}
 

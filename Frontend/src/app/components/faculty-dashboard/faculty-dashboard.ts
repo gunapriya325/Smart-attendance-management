@@ -21,7 +21,7 @@ export class FacultyDashboardComponent implements OnInit {
   private readonly notification = inject(NotificationService);
   private readonly http = inject(HttpClient);
 
-  readonly API = 'http://localhost:5000/api/faculty';
+  readonly API = 'https://smart-attendance-management-zmbn.onrender.com/api/faculty';
 
   activeTab = signal<'dashboard' | 'register' | 'leaves' | 'report' | 'profile'>('dashboard');
   sidebarOpen = signal(false);
@@ -301,7 +301,7 @@ export class FacultyDashboardComponent implements OnInit {
   }
 
   openIdCard(): void {
-    if (this.idCardUrl) window.open(`http://localhost:5000${this.idCardUrl}`, '_blank');
+    if (this.idCardUrl) window.open(`https://smart-attendance-management-zmbn.onrender.com${this.idCardUrl}`, '_blank');
     else this.notification.warning('No ID card found');
   }
 

@@ -16,7 +16,7 @@ export interface AuthUser {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly API = 'http://localhost:5000/api/auth';
+  private readonly API = 'https://smart-attendance-management-zmbn.onrender.com/api/auth';
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 

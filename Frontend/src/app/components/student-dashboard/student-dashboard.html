@@ -262,7 +262,7 @@
                 <td><span class="badge badge-info">{{ item.leaveType }}</span></td>
                 <td>{{ item.reason }}</td>
                 <td>
-                  <a *ngIf="item.documentUrl" [href]="'http://localhost:5000' + item.documentUrl" target="_blank" class="doc-link">View</a>
+                  <a *ngIf="item.documentUrl" [href]="'https://smart-attendance-management-zmbn.onrender.com' + item.documentUrl" target="_blank" class="doc-link">View</a>
                   <span *ngIf="!item.documentUrl" class="no-doc">—</span>
                 </td>
                 <td>

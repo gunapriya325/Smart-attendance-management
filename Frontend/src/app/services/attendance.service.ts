@@ -24,7 +24,7 @@ export interface AttendanceGridResponse {
   providedIn: 'root'
 })
 export class AttendanceService {
-  private readonly API_URL = 'http://localhost:5000/api/faculty';
+  private readonly API_URL = 'https://smart-attendance-management-zmbn.onrender.com/api/faculty';
 
   constructor(private http: HttpClient) {}
 
